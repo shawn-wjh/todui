@@ -1,0 +1,28 @@
+[package]
+name = "todui"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "A fast, keyboard-driven todo list TUI with groups, priorities, and smart due dates"
+license = "MIT"
+repository = "https://github.com/shawn/todui"
+readme = "README.md"
+keywords = ["todo", "tui", "terminal", "productivity", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "todui"
+path = "src/main.rs"
+
+[dependencies]
+ratatui = "0.29"
+crossterm = "0.28"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dirs = "5"
+
+[profile.release]
+strip = true
+lto = true
+opt-level = "z"
