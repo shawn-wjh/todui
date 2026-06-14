@@ -16,13 +16,14 @@ pub enum Priority {
 }
 
 impl Priority {
-    /// Lower rank sorts first. Unset priority (`None`) ranks below `Low`.
+    /// Lower rank sorts first. `Low` deliberately ranks below unset priority,
+    /// so explicitly de-prioritized tasks sink beneath ordinary ones.
     pub fn rank(p: Option<Priority>) -> u8 {
         match p {
             Some(Priority::Xhigh) => 0,
             Some(Priority::High) => 1,
-            Some(Priority::Low) => 2,
-            None => 3,
+            None => 2,
+            Some(Priority::Low) => 3,
         }
     }
 
@@ -57,8 +58,12 @@ pub struct Task {
     /// ISO `YYYY-MM-DD`, or `None`.
     #[serde(default)]
     pub due: Option<String>,
+    /// Unix timestamp of when the task was added.
     #[serde(default)]
     pub created: i64,
+    /// Unix timestamp of when the task was completed; cleared when un-done.
+    #[serde(default)]
+    pub completed_at: Option<i64>,
 }
 
 impl Task {
@@ -69,7 +74,8 @@ impl Task {
             done: false,
             priority: None,
             due: None,
-            created: chrono::Utc::now().timestamp(),
+            created: chrono::Local::now().timestamp(),
+            completed_at: None,
         }
     }
 
@@ -77,6 +83,24 @@ impl Task {
         self.due
             .as_deref()
             .and_then(|s| NaiveDate::parse_from_str(s, "%Y-%m-%d").ok())
+    }
+
+    /// Local calendar date the task was added.
+    pub fn created_date(&self) -> Option<NaiveDate> {
+        ts_to_local_date(self.created)
+    }
+
+    /// Local calendar date the task was completed, if it is done.
+    pub fn completed_date(&self) -> Option<NaiveDate> {
+        self.completed_at.and_then(ts_to_local_date)
+    }
+}
+
+fn ts_to_local_date(ts: i64) -> Option<NaiveDate> {
+    use chrono::{Local, TimeZone};
+    match Local.timestamp_opt(ts, 0) {
+        chrono::LocalResult::Single(dt) => Some(dt.date_naive()),
+        _ => None,
     }
 }
 

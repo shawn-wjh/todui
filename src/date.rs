@@ -219,6 +219,18 @@ pub fn humanize(due: NaiveDate, today: NaiveDate) -> String {
     }
 }
 
+/// A compact relative description of a date in the past (added / completed).
+pub fn humanize_past(date: NaiveDate, today: NaiveDate) -> String {
+    let delta = (today - date).num_days();
+    match delta {
+        d if d <= 0 => "today".into(),
+        1 => "yesterday".into(),
+        2..=6 => format!("{delta}d ago"),
+        _ if date.year() == today.year() => date.format("%-d %b").to_string(),
+        _ => date.format("%-d %b %y").to_string(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

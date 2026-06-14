@@ -20,12 +20,16 @@ follows your terminal's color theme.
 - **Priorities** — optional `low` / `high` / `xtra-high`, shown as colored tags.
 - **Smart due dates** — type `fri`, `tmw`, `next week fri`, `in 3 days`, `22 jun`,
   `2026-06-22`, or just `22`. Overdue items are highlighted.
+- **Added / completed dates** — active todos show when they were added; completed
+  ones show when they were finished (un-completing brings the added date back).
 - **Live search** — just start typing to filter the current group.
 - **Show / hide completed** — toggle finished tasks out of the way.
-- **Sensible ordering** — incomplete first, then by priority, then by due date.
+- **Sensible ordering** — incomplete first, then priority (xtra-high → high →
+  none → low), then due date.
 - **Plain-JSON storage** — your data is a readable file you own.
-- **Themes for free** — uses the terminal's 16-color palette, so it matches
-  whatever color scheme your terminal already uses.
+- **Selectable styles** — `minimal`, `rounded`, `panel`, `compact` (see below).
+- **Follows your theme** — point it at a color file (e.g. your window-manager's
+  theme) and todui uses those colors; otherwise it uses the terminal's palette.
 
 ## Install
 
@@ -81,13 +85,45 @@ Run `todui` to launch. Everything is keyboard-driven:
 
 Submit an empty due date to clear it.
 
-## Data
+## Styles & theming
 
-State is stored as JSON at:
+todui ships four visual styles — run `todui --styles` to list them, or try one
+without committing:
 
-- `$XDG_DATA_HOME/todui/todos.json` (typically `~/.local/share/todui/todos.json`)
+```sh
+todui --style rounded
+```
 
-Override the location with the `TODUI_DATA_FILE` environment variable.
+| Style | Look |
+|---|---|
+| `minimal` | flat, borderless, reverse-highlight — clean and quiet |
+| `rounded` | rounded border panel with an accent selection bar |
+| `panel`   | thick bordered panel, filled surface, accent pill tabs |
+| `compact` | dense, borderless, accent bar — fits the most on screen |
+
+Colors are read from a theme file if you configure one. Any file made of
+`key = "#rrggbb"` lines works — todui looks for `foreground`, `background`,
+`accent`, `dim`, `urgent`, `surface`, `highlight`, `color0`…`color15`, and a few
+others. This makes it trivial to match a desktop theme. For example, to follow an
+i3/sway color theme that gets rewritten on theme switch:
+
+```toml
+# ~/.config/todui/config.toml
+style  = "minimal"
+colors = "~/.config/i3/themes/current/theme/colors.toml"
+```
+
+With no `colors` set, todui uses the terminal's own 16-color palette, so it still
+matches whatever theme your terminal is using.
+
+## Config & data
+
+| What | Where | Override |
+|---|---|---|
+| Tasks | `$XDG_DATA_HOME/todui/todos.json` (`~/.local/share/todui/todos.json`) | `$TODUI_DATA_FILE` |
+| Config | `$XDG_CONFIG_HOME/todui/config.toml` (`~/.config/todui/config.toml`) | `$TODUI_CONFIG` |
+
+A commented config file is written automatically on first run.
 
 ## Tiling WM integration
 

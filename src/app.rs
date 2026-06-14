@@ -176,7 +176,14 @@ impl App {
     fn toggle_done(&mut self) {
         if let Some(i) = self.selected_real() {
             let id = self.group().tasks[i].id.clone();
-            self.group_mut().tasks[i].done = !self.group().tasks[i].done;
+            let now_done = !self.group().tasks[i].done;
+            let task = &mut self.group_mut().tasks[i];
+            task.done = now_done;
+            task.completed_at = if now_done {
+                Some(Local::now().timestamp())
+            } else {
+                None
+            };
             self.save();
             self.reselect(&id);
         }
