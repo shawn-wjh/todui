@@ -33,21 +33,56 @@ follows your terminal's color theme.
 
 ## Install
 
-### From source (requires a Rust toolchain)
+todui is a single self-contained binary. You build it once with Rust's package
+manager, Cargo, and you're done.
+
+### 1. Get Rust (if you don't have it)
 
 ```sh
-cargo install --git https://github.com/shawn/todui
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-or clone and install locally:
+Then restart your shell (or `source "$HOME/.cargo/env"`).
+
+### 2. Install todui
 
 ```sh
-git clone https://github.com/shawn/todui
+cargo install --git https://github.com/OWNER/todui
+```
+
+That compiles todui and drops the binary at `~/.cargo/bin/todui`.
+
+### 3. Make sure it's on your PATH
+
+`cargo install` puts binaries in `~/.cargo/bin`. If `todui` isn't found, add it:
+
+```sh
+echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> ~/.profile   # or ~/.zshrc / ~/.bashrc
+```
+
+Verify:
+
+```sh
+todui --version
+```
+
+<details>
+<summary>Alternative: build from a clone</summary>
+
+```sh
+git clone https://github.com/OWNER/todui
 cd todui
-cargo install --path .
+cargo install --path .   # installs to ~/.cargo/bin
+# ...or just run it from the checkout:
+cargo run --release
 ```
+</details>
 
-This puts the `todui` binary in `~/.cargo/bin` (make sure that's on your `PATH`).
+### Uninstall
+
+```sh
+cargo uninstall todui
+```
 
 ## Usage
 
